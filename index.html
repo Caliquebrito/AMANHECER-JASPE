@@ -1127,7 +1127,7 @@ $("fPres").onclick=function(){ closeFilm(); gOpen(0); gStart(); };
 $("fAgain").onclick=function(){ $("fEnd").classList.remove("on"); var v=filmVideo(); v.currentTime=0; v.play().catch(function(){}); };
 $("bStart").onclick=function(){ $("intro").classList.add("hide"); startTour(); };
 $("bHouse").onclick=function(){ $("intro").classList.add("hide"); startTour("p11"); };
-$("bPlan").onclick=function(){ var k=0; for(var i=0;i<SL.length;i++) if(SL[i].k==="planta"){k=i;break;} gOpen(k); };
+$("bPlan").onclick=function(){ var k=0; for(var i=0;i<SL.length;i++) if(SL[i].c==="planta"){k=i;break;} gOpen(k); };
 function startTour(id){ id=id||"p00"; setDrawer(false); stopAuto(); var a=byId[id]; if(current!==id) viewer.loadScene(id,a.pitch,a.yaw,a.hfov||100); else { try{ viewer.setYaw(a.yaw,600); viewer.setPitch(a.pitch,600); viewer.setHfov(a.hfov||100,600); }catch(e){} } }
 $("bHome").onclick=goHome;
 [].forEach.call(document.querySelectorAll("[data-home]"),function(w){ w.onclick=goHome; });
