@@ -977,16 +977,13 @@ $("bShare").onclick=function(){
 var toastT; function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on")},2600); }
 
 /* ============ APRESENTAÇÃO (diagramação do book) ============ */
-var CHAPTERS=[{id:"loc",name:"Localização"},{id:"impl",name:"Implantação"},{id:"chegada",name:"Chegada"},{id:"lazer",name:"Lazer"},{id:"casas",name:"Casas"},{id:"int",name:"Interiores"},{id:"planta",name:"Planta"},{id:"fim",name:"Amanhecer"}];
+var CHAPTERS=[{id:"loc",name:"Localização"},{id:"chegada",name:"Chegada"},{id:"lazer",name:"Lazer"},{id:"casas",name:"Casas"},{id:"int",name:"Interiores"},{id:"planta",name:"Planta"},{id:"fim",name:"Amanhecer"}];
 // k = tipo de página: cover, text, split, chapter, duo, full, lazer, pair, stats, list, planta, statement, close
 var SL=[
  {k:"cover",c:"loc",img:"ext-e3"},
  {k:"text",c:"loc",t:"Toda grande conquista começa de manhã.",cols:["A primeira manhã na casa nova. O primeiro café no próprio quintal. A sensação de finalmente chamar um lugar de seu.","Casas térreas individuais em condomínio fechado, algo raro no Minha Casa Minha Vida da região metropolitana de Belém, com lazer, privacidade e segurança."]},
  {k:"split",c:"loc",img:"mapa",t:"Curuçambá, Ananindeua",d:"Rua Manoel Rosa, em um dos mercados imobiliários que mais crescem no Norte do Brasil.",s:"p00",blob:"tr"},
  {k:"stats",c:"loc",t:"Um condomínio de casas, pensado para quem quer sair do aluguel"},
- {k:"impl",c:"impl",img:"impl-geral",wide:1,t:"Implantação geral",d:"82 casas em três fileiras, lazer na entrada e praça e campinho nos fundos.",act:"sales"},
- {k:"impl",c:"impl",img:"impl-lazer",t:"Área de lazer",d:"Portaria, piscina com deck, salão de festas e praça com playground logo na chegada.",s:"p05"},
- {k:"impl",c:"impl",img:"impl-fundos",t:"Fundos",d:"Praça arborizada e campinho de futebol no fim da rua interna.",s:"p10"},
  {k:"full",c:"chegada",img:"ext-e1",pill:"Chegada",t:"Fachada do condomínio",d:"Muro com iluminação cênica, paisagismo e a caixa d’água como marco.",s:"p01"},
  {k:"full",c:"chegada",img:"ext-e3",pill:"Chegada",t:"Portaria",d:"Acesso controlado e recepção coberta para moradores e visitantes.",s:"p02"},
  {k:"full",big:1,c:"lazer",img:"ext-l4",pill:"Capítulo 1",t:"Lazer",d:"Piscina, salão de festas, praça com playground e campinho, sem sair do condomínio.",s:"p05"},
@@ -1005,6 +1002,9 @@ var SL=[
  {k:"full",c:"int",img:"int-c6",pill:"Interiores",t:"Quarto do casal",d:"Armário espelhado, painel em madeira e luz indireta.",s:"p15"},
  {k:"full",c:"int",img:"int-c5",pill:"Interiores",t:"Quarto do casal",d:"9,66 m², com cabeceira em madeira e luz indireta.",s:"p16"},
  {k:"full",c:"int",img:"int-c4",pill:"Interiores",t:"Quarto 2",d:"8,10 m², leve e luminoso, com armário espelhado.",s:"p14"},
+ {k:"impl",c:"planta",img:"impl-geral",wide:1,t:"Implantação geral",d:"82 casas em três fileiras, lazer na entrada e praça e campinho nos fundos.",act:"sales"},
+ {k:"impl",c:"planta",img:"impl-lazer",t:"Área de lazer",d:"Portaria, piscina com deck, salão de festas e praça com playground logo na chegada.",s:"p05"},
+ {k:"impl",c:"planta",img:"impl-fundos",t:"Fundos",d:"Praça arborizada e campinho de futebol no fim da rua interna.",s:"p10"},
  {k:"planta",c:"planta",t:"Casa tipo · 45 m²"},
  {k:"list",c:"fim",t:"Por que o Amanhecer"},
  {k:"statement",c:"fim",t:"Para quem quer sair do aluguel, crescer e começar um novo ciclo.",d:"Criado pela Jaspe Incorporadora, com arquitetura da Bambu Casas."},
