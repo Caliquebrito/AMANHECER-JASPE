@@ -1221,7 +1221,7 @@ var mode="val", sel=null, filt=null, paint=function(){}, labelsOn=true;
 function vals(){ return U.filter(function(u){return u.ok}).map(function(u){return u.valor}); }
 function kpis(){
   var c=function(x){return U.filter(function(u){return u.st===x}).length}, vgv=vals().reduce(function(a,v){return a+v},0), v=vals();
-  $("kpis").innerHTML='<div class="hl"><b>'+c("Disponível")+'</b><span>disponíveis</span></div><div><b>R$ '+(vgv/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+' mi</b><span>VGV</span></div><div><b>'+(Math.min.apply(0,v)===Math.max.apply(0,v)?kbrl(v[0]):kbrl(Math.min.apply(0,v))+"+")+'</b><span>por casa</span></div>';
+  $("kpis").innerHTML='<div class="hl"><b>'+c("Disponível")+'</b><span>disponíveis</span></div><div><b>R$ '+(vgv/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+' mi</b><span>VGV</span></div><div><b>'+kbrl(vgv/v.length)+'</b><span>valor médio</span></div>';
 }
 var RAMP=["#FBE3B8","#F6B651","#F0950D","#E9521C","#B8360E"];
 function ramp(t){ t=Math.max(0,Math.min(1,t))*(RAMP.length-1); var i=Math.min(RAMP.length-2,Math.floor(t)); return mix(RAMP[i],RAMP[i+1],t-i); }
