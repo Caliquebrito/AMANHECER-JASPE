@@ -1401,7 +1401,7 @@ function init3d(){
     // piso: implantação humanizada alinhada ao modelo
     new T.TextureLoader().load("img/chao.jpg",function(tx){ tx.encoding=T.sRGBEncoding; tx.anisotropy=renderer.capabilities.getMaxAnisotropy(); var G={"x0": -131.733, "x1": 96.16, "z0": -64.721, "z1": 63.469};
       var geo=new T.PlaneGeometry(G.x1-G.x0,G.z1-G.z0); var pl=new T.Mesh(geo,new T.MeshBasicMaterial({map:tx,toneMapped:false,transparent:true,alphaTest:.04})); pl.renderOrder=1; new T.TextureLoader().load("img/chao_a.jpg",function(a){ pl.material.alphaMap=a; pl.material.needsUpdate=true; need=true; }); pl.rotation.x=-Math.PI/2; pl.position.set((G.x0+G.x1)/2,1.0,(G.z0+G.z1)/2); scene.add(pl);
-      var sh=new T.Mesh(geo,new T.ShadowMaterial({opacity:.28})); sh.rotation.x=-Math.PI/2; sh.position.set((G.x0+G.x1)/2,1.03,(G.z0+G.z1)/2); sh.receiveShadow=true; scene.add(sh); need=true; });
+      var sh=new T.Mesh(geo,new T.ShadowMaterial({opacity:.28,depthWrite:false})); sh.renderOrder=2; sh.rotation.x=-Math.PI/2; sh.position.set((G.x0+G.x1)/2,1.03,(G.z0+G.z1)/2); sh.receiveShadow=true; scene.add(sh); need=true; });
     satMosaic(function(S){ if(!S) return; satB.hidden=false;
       var k=document.createElement("canvas"); k.width=k.height=S.c.width; var x=k.getContext("2d"); x.filter="saturate(.82) contrast(1.03) brightness(1.04)"; x.drawImage(S.c,0,0); x.filter="none";
       x.globalCompositeOperation="destination-in"; var R=k.width/2, gr=x.createRadialGradient(S.px,S.py,R*.45,S.px,S.py,R*.97); gr.addColorStop(0,"#000"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,k.width,k.height);
