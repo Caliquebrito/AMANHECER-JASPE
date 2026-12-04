@@ -610,6 +610,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
   .s-loc{left:12px;right:12px;width:auto;top:calc(62px + var(--safe-t))}
 }
 
+.loc-map canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease)}
+.loc-map canvas.on{opacity:1}
+.loc-btns{display:flex;gap:8px}.loc-btns .gbtn{flex:1;justify-content:center;text-align:center}
+#satB[hidden]{display:none}
+
 /* modo app (adicionado à tela de início): esconde botões de tela cheia */
 @media (display-mode:fullscreen),(display-mode:standalone){ .fs,.sl.film .ffs{display:none!important} }
 </style>
@@ -743,6 +748,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
     <div class="seg" id="cam"><button data-c="3d" class="on" aria-label="Vista 3D">3D</button><button data-c="top" aria-label="Vista de cima">Planta</button></div>
     <span class="sep"></span>
     <button class="gb icon dk on" id="lblB" aria-label="Valores sobre as casas"><svg viewBox="0 0 24 24"><path d="M4 7.5V5h16v2.5M12 5v14M9 19h6"/></svg></button>
+    <button class="gb icon dk on" id="satB" hidden aria-label="Satélite do entorno" title="Satélite do entorno"><svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
     <button class="gb icon dk" id="sunB" aria-label="Simulação do sol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button>
   </nav>
 
@@ -750,11 +756,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 
   <aside class="s-loc glass" id="sLoc">
     <div class="d-head"><h3>Localização</h3><button class="x" id="locX" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="loc-map"><img src="img/mapa.jpg" alt="Mapa de Curuçambá"><img class="pin" src="brand/simbolo-o.png" alt=""></div>
+    <div class="loc-map"><img src="img/mapa.jpg" alt="Mapa de Curuçambá"><img class="pin" src="brand/simbolo-o.png" alt=""><canvas id="locSat" aria-label="Terreno sobre imagem de satélite"></canvas></div>
     <p><b>Rua Manoel Rosa · Curuçambá</b><br>Ananindeua · Pará · Brasil</p>
     <dl><dt>Latitude</dt><dd id="locLat"></dd><dt>Longitude</dt><dd id="locLon"></dd><dt>Fuso</dt><dd>UTC−3 (Belém)</dd></dl>
-    <a class="gbtn" id="locMap" href="#" target="_blank" rel="noopener">Abrir no Google Maps</a>
-    <small>Coordenada aproximada do bairro, usada na simulação do sol.</small>
+    <div class="loc-btns"><a class="gbtn" id="locMap" href="#" target="_blank" rel="noopener">Ver no Google Maps</a><a class="gbtn" id="locGo" href="#" target="_blank" rel="noopener">Como chegar</a></div>
+    <small>Terreno com frente para a Rua Manoel Rosa, ao lado do CT do Estrela. Norte real aplicado ao 3D e à simulação do sol. Imagem: Esri, Maxar.</small>
   </aside>
 
   <aside class="s-list" id="sList" aria-label="Unidades">
@@ -775,7 +781,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
       <thead><tr><th>Casa</th><th>Fila</th><th>Posição</th><th class="n">Valor</th><th class="n">Mensal</th><th>Status</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
-    <p class="s-note">Valores sujeitos a alteração sem aviso prévio e à aprovação de crédito pela Caixa Econômica Federal. Minha Casa Minha Vida, Faixas 1 e 2. Comercialização: FS Consultoria e Gestão Imobiliária LTDA, CRECI/PA J 1278. Na tabela comercial, lotes pares são nascente e ímpares, poente. Mudanças de status feitas aqui ficam só neste aparelho.</p>
+    <p class="s-note">Valores sujeitos a alteração sem aviso prévio e à aprovação de crédito pela Caixa Econômica Federal. Minha Casa Minha Vida, Faixas 1 e 2. Comercialização: FS Consultoria e Gestão Imobiliária LTDA, CRECI/PA J 1278. Nascente e poente pela orientação real da frente de cada casa, a partir da implantação sobre o satélite: filas 1 e 3 com frente para o nascente, fila 2 para o poente. Mudanças de status feitas aqui ficam só neste aparelho.</p>
   </aside>
 </section>
 
@@ -1158,7 +1164,7 @@ window.addEventListener("hashchange", function(){ var h=location.hash.slice(1); 
 var Q=function(s){return [].slice.call(document.querySelectorAll(s))};
 var brl=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
 var kbrl=function(v){return (v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil"};
-var GEO={lat:-1.330,lon:-48.380,norte:0}; // coordenada aproximada (Curuçambá). norte: giro do norte real em relação ao eixo +Y do modelo, em graus
+var GEO={lat:-1.323094,lon:-48.392487,norte:68,eixo:202,L:205,W:50,lc:[-24.2,2.7]}; // centro do terreno (Rua Manoel Rosa, Curuçambá) marcado sobre a imagem de satélite. norte: giro do norte real no modelo (graus); eixo: rumo do lote, da rua para os fundos; lc: centro do lote no modelo (x,z)
 var CASAS=[{"n": 1, "fila": 1, "x": 72.9, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 2, "fila": 1, "x": 66.15, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 3, "fila": 1, "x": 59.4, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 4, "fila": 1, "x": 52.65, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 5, "fila": 1, "x": 45.9, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 6, "fila": 1, "x": 39.15, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 7, "fila": 1, "x": 32.4, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 8, "fila": 1, "x": 25.65, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 9, "fila": 1, "x": 18.9, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 10, "fila": 1, "x": 12.15, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 11, "fila": 1, "x": 5.4, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 12, "fila": 1, "x": -1.35, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 13, "fila": 1, "x": -8.1, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 14, "fila": 1, "x": -14.85, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 15, "fila": 1, "x": -21.6, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 16, "fila": 1, "x": -28.35, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 17, "fila": 1, "x": -35.1, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 18, "fila": 1, "x": -41.85, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 19, "fila": 1, "x": -48.6, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 20, "fila": 1, "x": -55.35, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 21, "fila": 1, "x": -62.1, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 22, "fila": 1, "x": -68.85, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 23, "fila": 1, "x": -75.6, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 24, "fila": 1, "x": -82.35, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 25, "fila": 1, "x": -89.1, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 26, "fila": 1, "x": -95.85, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 27, "fila": 1, "x": -102.6, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 28, "fila": 1, "x": -109.35, "z": -15.54, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 29, "fila": 1, "x": -116.11, "z": -15.54, "topo": 5.24, "w": 6.91, "d": 12.98}, {"n": 30, "fila": 2, "x": 60.16, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 31, "fila": 2, "x": 53.41, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 32, "fila": 2, "x": 46.66, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 33, "fila": 2, "x": 39.91, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 34, "fila": 2, "x": 33.16, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 35, "fila": 2, "x": 26.41, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 36, "fila": 2, "x": 19.66, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 37, "fila": 2, "x": 12.91, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 38, "fila": 2, "x": 6.16, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 39, "fila": 2, "x": -0.59, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 40, "fila": 2, "x": -7.34, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 41, "fila": 2, "x": -14.09, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 42, "fila": 2, "x": -20.84, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 43, "fila": 2, "x": -27.59, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 44, "fila": 2, "x": -34.34, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 45, "fila": 2, "x": -41.09, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 46, "fila": 2, "x": -47.84, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 47, "fila": 2, "x": -54.59, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 48, "fila": 2, "x": -61.34, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 49, "fila": 2, "x": -68.09, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 50, "fila": 2, "x": -74.84, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 51, "fila": 2, "x": -81.59, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 52, "fila": 2, "x": -88.34, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 53, "fila": 2, "x": -95.09, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 54, "fila": 2, "x": -101.84, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 55, "fila": 2, "x": -108.59, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 56, "fila": 2, "x": -115.34, "z": 2.94, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 57, "fila": 3, "x": 60.16, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 58, "fila": 3, "x": 53.41, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 59, "fila": 3, "x": 46.66, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 60, "fila": 3, "x": 39.91, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 61, "fila": 3, "x": 33.16, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 62, "fila": 3, "x": 26.41, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 63, "fila": 3, "x": 19.66, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 64, "fila": 3, "x": 12.91, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 65, "fila": 3, "x": 6.16, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 66, "fila": 3, "x": -0.59, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 67, "fila": 3, "x": -7.34, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 68, "fila": 3, "x": -14.09, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 69, "fila": 3, "x": -20.84, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 70, "fila": 3, "x": -27.59, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 71, "fila": 3, "x": -34.34, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 72, "fila": 3, "x": -41.09, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 73, "fila": 3, "x": -47.84, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 74, "fila": 3, "x": -54.59, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 75, "fila": 3, "x": -61.34, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 76, "fila": 3, "x": -68.09, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 77, "fila": 3, "x": -74.84, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 78, "fila": 3, "x": -81.59, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 79, "fila": 3, "x": -88.34, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 80, "fila": 3, "x": -95.09, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 81, "fila": 3, "x": -101.84, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 82, "fila": 3, "x": -108.59, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}, {"n": 83, "fila": 3, "x": -115.34, "z": 15.92, "topo": 5.24, "w": 6.9, "d": 12.98}];   // 83 casas do modelo: n, fila, x, z (m), topo
 var TAB_N=82;          // unidades na tabela comercial de out/2026
 var ST=["Disponível","Reservado","Vendido","Bloqueado"];
@@ -1167,13 +1173,39 @@ var U=[], saved={};
 try{ saved=JSON.parse(localStorage.getItem("amanhecer-status")||"{}"); }catch(e){}
 CASAS.forEach(function(c){
   var ok=c.n<=TAB_N;
-  U.push({n:c.n,fila:c.fila,x:c.x,z:c.z,topo:c.topo,ok:ok,pos:c.n%2===0?"Nascente":"Poente",valor:ok?255000:null,aval:255000,ent:15300,ent6:2550,men:697.06,anu:4000,fin:204000,st:ok?(saved[c.n]||"Disponível"):"Sem cadastro"});
+  U.push({n:c.n,fila:c.fila,x:c.x,z:c.z,topo:c.topo,ok:ok,pos:c.fila===2?"Poente":"Nascente",valor:ok?255000:null,aval:255000,ent:15300,ent6:2550,men:697.06,anu:4000,fin:204000,st:ok?(saved[c.n]||"Disponível"):"Sem cadastro"});
 });
 $("fs1").innerHTML+=ST.map(function(x){return "<option>"+x+"</option>"}).join("");
-$("locLat").textContent=GEO.lat.toFixed(3).replace(".",",")+"°";
-$("locLon").textContent=GEO.lon.toFixed(3).replace(".",",")+"°";
-$("locMap").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Rua Manoel Rosa, Curuçambá, Ananindeua - PA");
-var mode="val", sel=null, filt=null, paint=function(){}, labelsOn=true;
+$("locLat").textContent=GEO.lat.toFixed(5).replace(".",",")+"°";
+$("locLon").textContent=GEO.lon.toFixed(5).replace(".",",")+"°";
+$("locMap").href="https://www.google.com/maps/search/?api=1&query="+GEO.lat+","+GEO.lon;
+$("locGo").href="https://www.google.com/maps/dir/?api=1&destination="+GEO.lat+","+GEO.lon;
+/* satélite (Esri World Imagery): mosaico em volta do terreno, usado no 3D e no painel de localização */
+var SAT=null;
+function satMosaic(cb){
+  if(SAT) return cb(SAT);
+  var z=18,K=6,N=Math.pow(2,z),la=GEO.lat*Math.PI/180,fx=(GEO.lon+180)/360*N,fy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*N;
+  var tx0=Math.floor(fx-K/2+.5),ty0=Math.floor(fy-K/2+.5),c=document.createElement("canvas"); c.width=c.height=K*256; var g=c.getContext("2d"), left=K*K, bad=0;
+  function done(){ if(--left) return; SAT=bad>K*K/3?false:{c:c,px:(fx-tx0)*256,py:(fy-ty0)*256,mpp:156543.03392*Math.cos(la)/N,K:K}; cb(SAT); }
+  for(var j=0;j<K;j++) for(var i=0;i<K;i++) (function(i,j){ var im=new Image(); im.crossOrigin="anonymous";
+    im.onload=function(){ g.drawImage(im,i*256,j*256); done(); }; im.onerror=function(){ bad++; done(); };
+    im.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+(ty0+j)+"/"+(tx0+i); })(i,j);
+}
+function lotPoly(){ var b=GEO.eixo*Math.PI/180, u=[Math.sin(b),Math.cos(b)], v=[Math.cos(b),-Math.sin(b)];
+  return [[1,1],[1,-1],[-1,-1],[-1,1]].map(function(k){ return [k[0]*GEO.L/2*u[0]+k[1]*GEO.W/2*v[0], k[0]*GEO.L/2*u[1]+k[1]*GEO.W/2*v[1]]; }); }
+function drawLocMap(){
+  var cv=$("locSat"); if(!cv||cv.dataset.ok) return;
+  satMosaic(function(S){ if(!S) return; var w=cv.width=960, h=cv.height=600, x=cv.getContext("2d"), sc=1.25;
+    x.save(); x.translate(w/2,h/2); x.scale(sc,sc); x.drawImage(S.c,-S.px,-S.py); x.restore();
+    var P=lotPoly().map(function(p){ return [w/2+p[0]/S.mpp*sc, h/2-p[1]/S.mpp*sc]; });
+    x.beginPath(); P.forEach(function(p,i){ i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); }); x.closePath();
+    x.fillStyle="rgba(240,149,13,.30)"; x.fill(); x.lineWidth=4; x.strokeStyle="#F0950D"; x.setLineDash([]); x.stroke();
+    var f=[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]; x.beginPath(); x.arc(f[0],f[1],9,0,7); x.fillStyle="#E9521C"; x.fill(); x.lineWidth=3; x.strokeStyle="#fff"; x.stroke();
+    x.font="600 22px Montserrat,sans-serif"; x.fillStyle="#fff"; x.shadowColor="rgba(0,0,0,.6)"; x.shadowBlur=6; x.fillText("Portaria",f[0]+16,f[1]-10);
+    x.font="600 24px Montserrat,sans-serif"; x.textAlign="center"; x.fillText("N",w-44,52); x.beginPath(); x.moveTo(w-44,62); x.lineTo(w-54,90); x.lineTo(w-44,84); x.lineTo(w-34,90); x.closePath(); x.fill(); x.shadowBlur=0;
+    cv.dataset.ok=1; cv.classList.add("on"); });
+}
+var satOn=true, mode="val", sel=null, filt=null, paint=function(){}, labelsOn=true;
 function vals(){ return U.filter(function(u){return u.ok}).map(function(u){return u.valor}); }
 function kpis(){
   var c=function(x){return U.filter(function(u){return u.st===x}).length}, vgv=vals().reduce(function(a,v){return a+v},0), v=vals();
@@ -1193,7 +1225,7 @@ function legend(){
   if(mode==="val"){ var v=vals(), a=Math.min.apply(0,v), b=Math.max.apply(0,v);
     h='<b style="font-weight:600">Valor de venda</b><div class="bar"></div><div class="ends"><span>'+brl(a).replace(",00","")+'</span><span>'+brl(b).replace(",00","")+'</span></div>'+(a===b?'<em>Na tabela de out/2026 todas as casas têm o mesmo valor.</em>':''); }
   else if(mode==="status") h='<b style="font-weight:600">Status</b><div class="row">'+ST.map(function(x){return '<span><i style="background:'+STC[x]+'"></i>'+x+' '+cnt(function(u){return u.st===x})+'</span>'}).join("")+'</div>';
-  else h='<b style="font-weight:600">Posição (tabela comercial)</b><div class="row"><span><i style="background:#F6C560"></i>Nascente '+cnt(function(u){return u.ok&&u.pos==="Nascente"})+'</span><span><i style="background:#E9521C"></i>Poente '+cnt(function(u){return u.ok&&u.pos==="Poente"})+'</span></div><em>Ligue o sol para ver a luz em cada fachada.</em>';
+  else h='<b style="font-weight:600">Frente da casa · norte real</b><div class="row"><span><i style="background:#F6C560"></i>Nascente (leste) '+cnt(function(u){return u.ok&&u.pos==="Nascente"})+'</span><span><i style="background:#E9521C"></i>Poente (oeste) '+cnt(function(u){return u.ok&&u.pos==="Poente"})+'</span></div><em>Ligue o sol para ver a luz em cada fachada.</em>';
   $("legend").innerHTML=h;
 }
 function stTag(x){ return '<span class="st"><i style="background:'+STC[x]+'"></i>'+x+'</span>'; }
@@ -1227,7 +1259,7 @@ $("cp").onclick=function(){ var t="Casa\tFila\tPosição\tValor\tStatus\n"+U.map
 Q("#mode button").forEach(function(b){ b.onclick=function(){ mode=b.dataset.m; Q("#mode button").forEach(function(x){x.classList.toggle("on",x===b)}); legend(); paint(); }; });
 $("sListB").onclick=function(){ $("sList").classList.toggle("open"); $("sLoc").classList.remove("open"); };
 $("listX").onclick=function(){ $("sList").classList.remove("open"); };
-$("sLocB").onclick=function(){ $("sLoc").classList.toggle("open"); select(null); };
+$("sLocB").onclick=function(){ $("sLoc").classList.toggle("open"); select(null); drawLocMap(); };
 $("locX").onclick=function(){ $("sLoc").classList.remove("open"); };
 
 /* ---------- posição do sol (algoritmo NOAA simplificado) ---------- */
@@ -1282,7 +1314,8 @@ function init3d(){
   // rosa dos ventos discreta
   var rose=new T.Group(); scene.add(rose);
   function txt(s,size,col){ var c=document.createElement("canvas"); c.width=c.height=128; var x=c.getContext("2d"); x.fillStyle=col; x.font="600 "+size+"px Montserrat,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(s,64,66); var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true})); sp.scale.set(10,10,1); return sp; }
-  var nR=(GEO.norte||0)*Math.PI/180;
+  var nR=(GEO.norte||0)*Math.PI/180, sat=null, satB=$("satB");
+  satB.onclick=function(){ satOn=!satOn; this.classList.toggle("on",satOn); if(sat){ sat.visible=satOn; need=true; } };
   [["N",0],["L",90],["S",180],["O",270]].forEach(function(a){ var s=txt(a[0],56,a[0]==="N"?"#E9521C":"rgba(60,65,77,.75)"), r=a[1]*Math.PI/180+nR; s.position.set(-10+Math.sin(r)*172,1,-Math.cos(r)*172); rose.add(s); });
   var ring=new T.Mesh(new T.RingGeometry(164,164.7,160),new T.MeshBasicMaterial({color:0x3C414D,transparent:true,opacity:.18,side:T.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.set(-10,.05,0); rose.add(ring);
   // sol visível + trajetória do dia
@@ -1367,9 +1400,15 @@ function init3d(){
     scene.add(g.scene);
     // piso: implantação humanizada alinhada ao modelo
     new T.TextureLoader().load("img/chao.jpg",function(tx){ tx.encoding=T.sRGBEncoding; tx.anisotropy=renderer.capabilities.getMaxAnisotropy(); var G={"x0": -131.733, "x1": 96.16, "z0": -64.721, "z1": 63.469};
-      var geo=new T.PlaneGeometry(G.x1-G.x0,G.z1-G.z0); var pl=new T.Mesh(geo,new T.MeshBasicMaterial({map:tx,toneMapped:false})); pl.rotation.x=-Math.PI/2; pl.position.set((G.x0+G.x1)/2,1.0,(G.z0+G.z1)/2); scene.add(pl);
+      var geo=new T.PlaneGeometry(G.x1-G.x0,G.z1-G.z0); var pl=new T.Mesh(geo,new T.MeshBasicMaterial({map:tx,toneMapped:false,transparent:true,alphaTest:.04})); pl.renderOrder=1; new T.TextureLoader().load("img/chao_a.jpg",function(a){ pl.material.alphaMap=a; pl.material.needsUpdate=true; need=true; }); pl.rotation.x=-Math.PI/2; pl.position.set((G.x0+G.x1)/2,1.0,(G.z0+G.z1)/2); scene.add(pl);
       var sh=new T.Mesh(geo,new T.ShadowMaterial({opacity:.28})); sh.rotation.x=-Math.PI/2; sh.position.set((G.x0+G.x1)/2,1.03,(G.z0+G.z1)/2); sh.receiveShadow=true; scene.add(sh); need=true; });
-    Object.keys(houses).forEach(function(k){ var h=houses[k]; h.root=(h.tint||h.fixo).parent===g.scene?null:null; });
+    satMosaic(function(S){ if(!S) return; satB.hidden=false;
+      var k=document.createElement("canvas"); k.width=k.height=S.c.width; var x=k.getContext("2d"); x.filter="saturate(.82) contrast(1.03) brightness(1.04)"; x.drawImage(S.c,0,0); x.filter="none";
+      x.globalCompositeOperation="destination-in"; var R=k.width/2, gr=x.createRadialGradient(S.px,S.py,R*.45,S.px,S.py,R*.97); gr.addColorStop(0,"#000"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,k.width,k.height);
+      var tx=new T.CanvasTexture(k); tx.encoding=T.sRGBEncoding; tx.anisotropy=renderer.capabilities.getMaxAnisotropy();
+      var size=k.width*S.mpp, e=(k.width/2-S.px)*S.mpp, n=-(k.width/2-S.py)*S.mpp, E=[Math.cos(nR),Math.sin(nR)], Nn=[Math.sin(nR),-Math.cos(nR)];
+      sat=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false}));
+      sat.rotation.order="YXZ"; sat.rotation.set(-Math.PI/2,-nR,0); sat.position.set(GEO.lc[0]+e*E[0]+n*Nn[0],.55,GEO.lc[1]+e*E[1]+n*Nn[1]); sat.renderOrder=0; sat.visible=satOn; scene.add(sat); need=true; });
     U.forEach(label);
     $("sLoad").classList.add("done"); paint(); sunUI();
   };
