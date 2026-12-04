@@ -614,6 +614,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .loc-map canvas.on{opacity:1}
 .loc-btns{display:flex;gap:8px}.loc-btns .gbtn{flex:1;justify-content:center;text-align:center}
 #satB[hidden]{display:none}
+@media (max-width:480px){
+  .s-dock .sep{display:none}
+  .s-dock .seg button{padding:0 6px;font-size:11px}
+  .s-dock .gb.dk{width:32px;height:32px;min-width:32px}
+}
 
 /* modo app (adicionado à tela de início): esconde botões de tela cheia */
 @media (display-mode:fullscreen),(display-mode:standalone){ .fs,.sl.film .ffs{display:none!important} }
@@ -1200,7 +1205,7 @@ function drawLocMap(){
     var P=lotPoly().map(function(p){ return [w/2+p[0]/S.mpp*sc, h/2-p[1]/S.mpp*sc]; });
     x.beginPath(); P.forEach(function(p,i){ i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); }); x.closePath();
     x.fillStyle="rgba(240,149,13,.30)"; x.fill(); x.lineWidth=4; x.strokeStyle="#F0950D"; x.setLineDash([]); x.stroke();
-    var f=[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]; x.beginPath(); x.arc(f[0],f[1],9,0,7); x.fillStyle="#E9521C"; x.fill(); x.lineWidth=3; x.strokeStyle="#fff"; x.stroke();
+    var f=[(P[2][0]+P[3][0])/2,(P[2][1]+P[3][1])/2]; x.beginPath(); x.arc(f[0],f[1],9,0,7); x.fillStyle="#E9521C"; x.fill(); x.lineWidth=3; x.strokeStyle="#fff"; x.stroke();
     x.font="600 22px Montserrat,sans-serif"; x.fillStyle="#fff"; x.shadowColor="rgba(0,0,0,.6)"; x.shadowBlur=6; x.fillText("Portaria",f[0]+16,f[1]-10);
     x.font="600 24px Montserrat,sans-serif"; x.textAlign="center"; x.fillText("N",w-44,52); x.beginPath(); x.moveTo(w-44,62); x.lineTo(w-54,90); x.lineTo(w-44,84); x.lineTo(w-34,90); x.closePath(); x.fill(); x.shadowBlur=0;
     cv.dataset.ok=1; cv.classList.add("on"); });
