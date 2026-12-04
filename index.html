@@ -613,11 +613,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .loc-map canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease)}
 .loc-map canvas.on{opacity:1}
 .loc-btns{display:flex;gap:8px}.loc-btns .gbtn{flex:1;justify-content:center;text-align:center}
-#satB[hidden]{display:none}
+#bgSeg[hidden],#bgSep[hidden]{display:none}
 @media (max-width:480px){
   .s-dock .sep{display:none}
   .s-dock .seg button{padding:0 6px;font-size:11px}
   .s-dock .gb.dk{width:32px;height:32px;min-width:32px}
+}
+@media (max-width:640px){
+  #bgSeg button.on,#cam button.on{display:none}
+  #bgSep{display:none}
 }
 
 /* modo app (adicionado à tela de início): esconde botões de tela cheia */
@@ -753,7 +757,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
     <div class="seg" id="cam"><button data-c="3d" class="on" aria-label="Vista 3D">3D</button><button data-c="top" aria-label="Vista de cima">Planta</button></div>
     <span class="sep"></span>
     <button class="gb icon dk on" id="lblB" aria-label="Valores sobre as casas"><svg viewBox="0 0 24 24"><path d="M4 7.5V5h16v2.5M12 5v14M9 19h6"/></svg></button>
-    <button class="gb icon dk on" id="satB" hidden aria-label="Satélite do entorno" title="Satélite do entorno"><svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
+    <div class="seg" id="bgSeg" hidden aria-label="Fundo do mapa"><button data-b="0"><span class="lg">Branco</span><span class="sm">Branco</span></button><button data-b="1" class="on"><span class="lg">Satélite</span><span class="sm">Satélite</span></button></div>
+    <span class="sep" id="bgSep" hidden></span>
     <button class="gb icon dk" id="sunB" aria-label="Simulação do sol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button>
   </nav>
 
@@ -1210,7 +1215,8 @@ function drawLocMap(){
     x.font="600 24px Montserrat,sans-serif"; x.textAlign="center"; x.fillText("N",w-44,52); x.beginPath(); x.moveTo(w-44,62); x.lineTo(w-54,90); x.lineTo(w-44,84); x.lineTo(w-34,90); x.closePath(); x.fill(); x.shadowBlur=0;
     cv.dataset.ok=1; cv.classList.add("on"); });
 }
-var satOn=true, mode="val", sel=null, filt=null, paint=function(){}, labelsOn=true;
+var satOn=true; try{ satOn=localStorage.getItem("amanhecer-fundo")!=="branco"; }catch(e){}
+var mode="val", sel=null, filt=null, paint=function(){}, labelsOn=true;
 function vals(){ return U.filter(function(u){return u.ok}).map(function(u){return u.valor}); }
 function kpis(){
   var c=function(x){return U.filter(function(u){return u.st===x}).length}, vgv=vals().reduce(function(a,v){return a+v},0), v=vals();
@@ -1319,8 +1325,10 @@ function init3d(){
   // rosa dos ventos discreta
   var rose=new T.Group(); scene.add(rose);
   function txt(s,size,col){ var c=document.createElement("canvas"); c.width=c.height=128; var x=c.getContext("2d"); x.fillStyle=col; x.font="600 "+size+"px Montserrat,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(s,64,66); var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true})); sp.scale.set(10,10,1); return sp; }
-  var nR=(GEO.norte||0)*Math.PI/180, sat=null, satB=$("satB");
-  satB.onclick=function(){ satOn=!satOn; this.classList.toggle("on",satOn); if(sat){ sat.visible=satOn; need=true; } };
+  var nR=(GEO.norte||0)*Math.PI/180, sat=null, satB=$("bgSeg");
+  function setBg(on){ satOn=on; try{ localStorage.setItem("amanhecer-fundo",on?"sat":"branco"); }catch(e){}
+    Q("#bgSeg button").forEach(function(b){ b.classList.toggle("on",(b.dataset.b==="1")===on); }); if(sat){ sat.visible=on; need=true; } }
+  Q("#bgSeg button").forEach(function(b){ b.onclick=function(){ setBg(b.dataset.b==="1"); }; });
   [["N",0],["L",90],["S",180],["O",270]].forEach(function(a){ var s=txt(a[0],56,a[0]==="N"?"#E9521C":"rgba(60,65,77,.75)"), r=a[1]*Math.PI/180+nR; s.position.set(-10+Math.sin(r)*172,1,-Math.cos(r)*172); rose.add(s); });
   var ring=new T.Mesh(new T.RingGeometry(164,164.7,160),new T.MeshBasicMaterial({color:0x3C414D,transparent:true,opacity:.18,side:T.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.set(-10,.05,0); rose.add(ring);
   // sol visível + trajetória do dia
@@ -1407,7 +1415,7 @@ function init3d(){
     new T.TextureLoader().load("img/chao.jpg",function(tx){ tx.encoding=T.sRGBEncoding; tx.anisotropy=renderer.capabilities.getMaxAnisotropy(); var G={"x0": -131.733, "x1": 96.16, "z0": -64.721, "z1": 63.469};
       var geo=new T.PlaneGeometry(G.x1-G.x0,G.z1-G.z0); var pl=new T.Mesh(geo,new T.MeshBasicMaterial({map:tx,toneMapped:false,transparent:true,alphaTest:.04})); pl.renderOrder=1; new T.TextureLoader().load("img/chao_a.jpg",function(a){ pl.material.alphaMap=a; pl.material.needsUpdate=true; need=true; }); pl.rotation.x=-Math.PI/2; pl.position.set((G.x0+G.x1)/2,1.0,(G.z0+G.z1)/2); scene.add(pl);
       var sh=new T.Mesh(geo,new T.ShadowMaterial({opacity:.28,depthWrite:false})); sh.renderOrder=2; sh.rotation.x=-Math.PI/2; sh.position.set((G.x0+G.x1)/2,1.03,(G.z0+G.z1)/2); sh.receiveShadow=true; scene.add(sh); need=true; });
-    satMosaic(function(S){ if(!S) return; satB.hidden=false;
+    satMosaic(function(S){ if(!S) return; satB.hidden=false; $("bgSep").hidden=false; setBg(satOn);
       var k=document.createElement("canvas"); k.width=k.height=S.c.width; var x=k.getContext("2d"); x.filter="saturate(.82) contrast(1.03) brightness(1.04)"; x.drawImage(S.c,0,0); x.filter="none";
       x.globalCompositeOperation="destination-in"; var R=k.width/2, gr=x.createRadialGradient(S.px,S.py,R*.45,S.px,S.py,R*.97); gr.addColorStop(0,"#000"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,k.width,k.height);
       var tx=new T.CanvasTexture(k); tx.encoding=T.sRGBEncoding; tx.anisotropy=renderer.capabilities.getMaxAnisotropy();
